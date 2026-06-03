@@ -1,5 +1,7 @@
 export type FileType = 'file' | 'folder'
 
+export type GitStatus = 'modified' | 'added'
+
 export interface FileNode {
   id: string
   name: string
@@ -8,6 +10,9 @@ export interface FileNode {
   createdAt: number
   expanded?: boolean
   content?: string
+  baselineContent?: string
+  path?: string
+  gitStatus?: GitStatus
   children?: FileNode[]
 }
 

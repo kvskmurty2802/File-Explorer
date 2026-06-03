@@ -68,37 +68,35 @@ export const insertNode = (
   tree: FileNode[],
   parentId: string | null,
   newNode: FileNode,
-  index?: number,
+  index = 0,
+  sort = false,
 ): FileNode[] => {
   let next: FileNode[]
 
   if (parentId === null) {
-    if (index === undefined) next = [...tree, newNode]
-    else {
-      next = [...tree]
-      next.splice(index, 0, newNode)
-    }
+    next = [...tree]
+    next.splice(index, 0, newNode)
   } else {
     next = updateNodeById(tree, parentId, (parent) => {
       if (!isFolder(parent)) return parent
       const children = [...(parent.children ?? [])]
-      if (index === undefined) children.push(newNode)
-      else children.splice(index, 0, newNode)
+      children.splice(index, 0, newNode)
       return { ...parent, children, expanded: true }
     })
   }
 
-  return sortExplorerTree(next)
+  return sort ? sortExplorerTree(next) : next
 }
 
 export const renameNodeById = (
   tree: FileNode[],
   id: string,
   name: string,
-): FileNode[] =>
-  sortExplorerTree(
-    updateNodeById(tree, id, (node) => ({ ...node, name })),
-  )
+  sort = true,
+): FileNode[] => {
+  const updated = updateNodeById(tree, id, (node) => ({ ...node, name }))
+  return sort ? sortExplorerTree(updated) : updated
+}
 
 export const deleteNodeById = (tree: FileNode[], id: string): FileNode[] =>
   tree
@@ -138,7 +136,8 @@ export const moveNodeById = (
     children: isFolder(node) ? node.children ?? [] : undefined,
   }
 
-  return insertNode(withoutNode, targetParentId, moved, targetIndex)
+  const index = targetIndex ?? 0
+  return insertNode(withoutNode, targetParentId, moved, index, true)
 }
 
 export const reorderTree = (
@@ -174,6 +173,18 @@ export const toggleExpandedById = (
     return { ...node, expanded: !node.expanded }
   })
 
+export const collapseAllFolders = (tree: FileNode[]): FileNode[] =>
+  tree.map((node) => {
+    if (!isFolder(node)) return node
+    return {
+      ...node,
+      expanded: false,
+      children: node.children?.length
+        ? collapseAllFolders(node.children)
+        : [],
+    }
+  })
+
 export const updateContentById = (
   tree: FileNode[],
   id: string,
@@ -182,6 +193,16 @@ export const updateContentById = (
   updateNodeById(tree, id, (node) => {
     if (isFolder(node)) return node
     return { ...node, content }
+  })
+
+export const setBaselineContentById = (
+  tree: FileNode[],
+  id: string,
+  baselineContent: string,
+): FileNode[] =>
+  updateNodeById(tree, id, (node) => {
+    if (isFolder(node)) return node
+    return { ...node, baselineContent }
   })
 
 export const countDescendants = (node: FileNode): number => {

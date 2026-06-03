@@ -89,4 +89,49 @@
   .tree-collapse-inner {
     overflow: hidden;
   }
+
+  .explorer-row {
+    height: 22px;
+    min-height: 22px;
+  }
+
+  .explorer-indent {
+    padding-left: 8px;
+  }
+
+  .explorer-indent[data-depth='1'] {
+    padding-left: 16px;
+  }
+
+  .explorer-indent[data-depth='2'] {
+    padding-left: 24px;
+  }
+
+  .explorer-indent[data-depth='3'] {
+    padding-left: 32px;
+  }
+
+  .explorer-indent[data-depth='4'] {
+    padding-left: 40px;
+  }
+
+  .explorer-indent[data-depth='5'] {
+    padding-left: 48px;
+  }
+
+  .explorer-indent[data-depth='6'] {
+    padding-left: 56px;
+  }
+
+  .explorer-indent[data-depth='7'] {
+    padding-left: 64px;
+  }
+
+  .explorer-indent[data-depth='8'] {
+    padding-left: 72px;
+  }
+
+  .monaco-tree {
+    padding-left: 0;
+  }
 }

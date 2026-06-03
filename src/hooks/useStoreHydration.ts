@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react'
-import { useFileStore } from '@/store/fileStore'
+import { useProjectStore } from '@/store/projectStore'
 
 export const useStoreHydration = (): boolean => {
   const [hydrated, setHydrated] = useState(() =>
-    useFileStore.persist.hasHydrated(),
+    useProjectStore.persist.hasHydrated(),
   )
 
   useEffect(() => {
-    setHydrated(useFileStore.persist.hasHydrated())
-    return useFileStore.persist.onFinishHydration(() => setHydrated(true))
+    if (useProjectStore.persist.hasHydrated()) {
+      useProjectStore.getState().ensureLocalProject()
+      setHydrated(true)
+      return
+    }
+    return useProjectStore.persist.onFinishHydration(() => {
+      useProjectStore.getState().ensureLocalProject()
+      setHydrated(true)
+    })
   }, [])
 
   return hydrated
